@@ -52,11 +52,14 @@ jobs:
 
       - name: Verify
         run: |
-          set -euo pipefail
-          APK=$(ls signed/*.apk | head -1)
-          unzip -p "$APK" AndroidManifest.xml > /tmp/m.bin || true
-          unzip -l "$APK" | head -20
+          set -eu
+          APK=$(ls signed/*.apk | sed -n 1p)
           echo "APK=$APK"
+          unzip -l "$APK" > /tmp/list.txt || true
+          sed -n '1,15p' /tmp/list.txt
+          java -jar apktool.jar d -f -s -o /tmp/verify "$APK" > /dev/null 2>&1 || true
+          grep -o 'android:label="[^"]*"' /tmp/verify/AndroidManifest.xml | sed -n 1p || true
+          grep -o 'name="ic_launcher_background">[^<]*' /tmp/verify/res/values/colors.xml || true
 
       - uses: actions/upload-artifact@v4
         with:
