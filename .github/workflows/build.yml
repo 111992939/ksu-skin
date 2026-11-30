@@ -66,8 +66,8 @@ jobs:
         with:
           name: magisk-ksu-skin-apk
           path: |
+            magisk_ksu_unsigned.apk
             signed/
-            signed/*.apk
           retention-days: 14
           if-no-files-found: error
 
